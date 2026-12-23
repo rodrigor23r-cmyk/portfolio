@@ -1,0 +1,454 @@
+---
+/**
+ * Una semana de Cuadrante que se puede tocar: se elige una casilla y se le cambia el turno.
+ *
+ * Con `reto`, al lado se abre un día hora a hora y hay un hueco que cubrir. Sin él, solo se ven las reglas que se rompen.
+ * Todo sale ya dibujado en el HTML; semana-turnos.ts lo hace editable y repite las cuentas.
+ */
+import { CODIGOS, horario, type Clave } from '../cuadrante/codigos.ts';
+import { verAvisos, verReto } from '../cuadrante/mensajes.ts';
+import { cabecera, verFila, type Semana } from '../cuadrante/semana.ts';
+import Dia from './Dia.astro';
+
+interface Props {
+  semana: Semana;
+  /** Qué semana es, para quien no ve la tabla. */
+  titulo: string;
+  /** Los turnos que se pueden poner. */
+  turnos: Clave[];
+  /** La casilla que aparece elegida: fila y día, contando desde cero. */
+  elegida: [fila: number, dia: number];
+  /** El día con el hueco, contando desde el lunes. */
+  reto?: number;
+}
+
+const { semana, titulo, turnos, elegida, reto } = Astro.props;
+const conDia = reto !== undefined;
+const [fila, dia] = elegida;
+const persona = semana.gente[fila]!;
+const dias = cabecera(semana.lunes);
+const mensajes = conDia ? verReto(semana, semana, reto) : verAvisos(semana);
+---
+
+<semana-turnos data-semana={JSON.stringify(semana)} data-elegida={elegida.join()} data-reto={reto}>
+  <div class="mensajes" role="status">
+    <ul>
+      {mensajes.map(({ tipo, texto }) => <li class={tipo}>{texto}</li>)}
+    </ul>
+  </div>
+
+  <div class="mando">
+    <p class="cual">{persona.nombre}, {dias[dia]!.nombre}</p>
+    <div class="turnos" role="group" aria-label={`Turno de ${persona.nombre} el ${dias[dia]!.nombre}`}>
+      {
+        turnos.map((clave) => (
+          <button type="button" class="pulsable" data-clave={clave} aria-pressed={clave === persona.dias[dia] ? 'true' : 'false'}>
+            <b>{CODIGOS[clave].etiqueta}</b> <span>{(!conDia && horario(CODIGOS[clave])) || CODIGOS[clave].nombre}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class:list={['tablero', { 'con-dia': conDia }]}>
+    <table role="grid" aria-label={titulo}>
+      <thead>
+        <tr>
+          <td></td>
+          {
+            dias.map(({ letra, numero, nombre, finDeSemana }, d) => (
+              <th scope="col" class:list={{ finde: finDeSemana }}>
+                {conDia ? (
+                  <button
+                    type="button"
+                    data-abrir={d}
+                    aria-pressed={d === dia ? 'true' : 'false'}
+                    aria-label={`${letra} ${numero}, abrir el ${nombre.split(' ')[0]}`}
+                  >
+                    <span>{letra}</span>
+                    <b>{numero}</b>
+                  </button>
+                ) : (
+                  <div>
+                    <span class="oculto">{nombre}</span>
+                    <span aria-hidden="true">{letra}</span>
+                    <b aria-hidden="true">{numero}</b>
+                  </div>
+                )}
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          semana.gente.map((quien, f) => (
+            <tr>
+              <th scope="row">{quien.nombre}</th>
+              {verFila(quien, semana.lunes).map(({ etiqueta, fondo, descripcion, avisos }, d) => (
+                <td
+                  style={`--fondo:${fondo}`}
+                  class:list={{ aviso: avisos.length > 0 }}
+                  tabindex={f === fila && d === dia ? 0 : -1}
+                  aria-selected={f === fila && d === dia ? 'true' : 'false'}
+                >
+                  <span aria-hidden="true">{etiqueta}</span>
+                  <span class="oculto">{[descripcion, ...avisos].join('. ')}</span>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    {conDia && <Dia semana={semana} dia={dia} fila={fila} />}
+  </div>
+
+  <div class="pie">
+    <div><slot /></div>
+    <button type="button" class="reponer boton texto pulsable" hidden>Volver a empezar</button>
+  </div>
+</semana-turnos>
+
+<script>
+  import './semana-turnos.ts';
+</script>
+
+<!-- Va anidado en la etiqueta, y no con estilos de Astro, porque los mensajes se crean en el navegador. -->
+<style is:global>
+  semana-turnos {
+    --fila: 2.25rem;
+    --cabeza: 3.25rem;
+
+    display: block;
+    container-type: inline-size;
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    /* Caben dos avisos sin que se mueva lo de abajo. */
+    .mensajes {
+      min-height: 3rem;
+      margin-bottom: 0.75rem;
+
+      ul {
+        list-style: none;
+      }
+
+      li {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      li::before {
+        content: '';
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.125rem;
+        background: var(--error);
+        mask: var(--icono) center / contain no-repeat;
+      }
+
+      .hecho::before {
+        --icono: url('../assets/iconos/hecho.svg');
+        background: var(--primary);
+      }
+
+      .falta::before {
+        --icono: url('../assets/iconos/error.svg');
+      }
+
+      .aviso::before {
+        --icono: url('../assets/iconos/aviso.svg');
+      }
+
+      .consejo {
+        color: var(--on-surface-variant);
+      }
+
+      .consejo::before {
+        display: none;
+      }
+    }
+
+    .mando {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cual {
+      min-width: 11.5rem;
+      font-weight: 500;
+    }
+
+    /* El selector de turno: el mat-button-toggle-group de Material. */
+    .turnos {
+      display: flex;
+      border: 1px solid var(--outline);
+      border-radius: 28px;
+      overflow: hidden;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 2.375rem;
+        padding: 0 0.875rem;
+        border: 0;
+        background: none;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        white-space: nowrap;
+      }
+
+      button + button {
+        border-left: 1px solid var(--outline);
+      }
+
+      button[aria-pressed='true'] {
+        background: var(--secondary-container);
+      }
+
+      button:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+
+    /* La tabla es «el Excel»: aquí, y solo aquí, van sus colores. */
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      border: solid var(--outline-variant);
+      border-width: 1px 0 0 1px;
+      font-size: 0.9375rem;
+      line-height: 1.25rem;
+    }
+
+    th,
+    td {
+      height: var(--fila);
+      padding: 0;
+      border: solid var(--outline-variant);
+      border-width: 0 1px 1px 0;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    thead {
+      th,
+      td {
+        width: 2.625rem;
+        height: var(--cabeza);
+      }
+
+      .finde {
+        background: #dcdcdc;
+      }
+
+      button,
+      div {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 1px;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: 0.6875rem;
+        line-height: 0.875rem;
+        font-weight: 400;
+      }
+
+      b {
+        display: grid;
+        place-items: center;
+        width: 1.625rem;
+        height: 1.625rem;
+        border-radius: 50%;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      button {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:hover b {
+        background: var(--primary-container);
+      }
+
+      /* El día abierto, como en el calendario de Material. */
+      button[aria-pressed='true'] b {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+
+      button:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+
+    tbody {
+      th {
+        width: 5.25rem;
+        padding: 0 0.5rem;
+        font-weight: 400;
+        text-align: left;
+      }
+
+      td {
+        position: relative;
+        background: var(--fondo);
+        color: #000;
+        cursor: cell;
+        transition: background-color 0.15s;
+      }
+
+      td.aviso {
+        box-shadow: inset 0 0 0 2px var(--error);
+      }
+
+      /* La casilla elegida, con el tirador de las hojas de cálculo. */
+      td[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: -2px;
+        border: 2px solid var(--primary);
+        background: linear-gradient(var(--primary), var(--primary)) 100% 100% / 6px 6px no-repeat;
+        pointer-events: none;
+      }
+
+      td.aviso[aria-selected='true'] {
+        box-shadow: inset 0 0 0 3px var(--error);
+      }
+
+      td:focus-visible {
+        z-index: 2;
+      }
+    }
+
+    .pie {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 1rem;
+      min-height: 2.5rem;
+      margin-top: 1rem;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    .reponer {
+      flex: none;
+      margin-right: -0.75rem;
+    }
+
+    /* El botón guarda su sitio, para que la nota no cambie de línea cuando aparece. */
+    .reponer[hidden] {
+      display: inline-flex !important;
+      visibility: hidden;
+    }
+
+    /* Sin JavaScript, la tabla se puede leer pero no tocar. */
+    &:not(:defined) {
+      .mando,
+      .consejo,
+      td[aria-selected='true']::after {
+        display: none;
+      }
+    }
+  }
+
+  /* La misma pieza, más apretada, cuando va al lado del texto. */
+  @container (max-width: 47rem) {
+    semana-turnos {
+      .mando {
+        gap: 0.5rem 1rem;
+      }
+
+      .cual {
+        min-width: 9.5rem;
+      }
+
+      .turnos button {
+        padding: 0 0.625rem;
+      }
+
+      .con-dia thead th {
+        width: 2.125rem;
+      }
+
+      .con-dia tbody th {
+        width: 4.5rem;
+        padding: 0 0.375rem;
+      }
+    }
+  }
+
+  /* En el móvil, la tabla y los turnos ocupan todo el ancho. */
+  @container (max-width: 35.5rem) {
+    semana-turnos {
+      .mensajes {
+        min-height: 4.5rem;
+      }
+
+      .turnos {
+        width: 100%;
+
+        button {
+          flex: 1;
+          flex-direction: column;
+          justify-content: center;
+          gap: 0;
+          height: 3rem;
+          padding: 0;
+          font-size: 0.75rem;
+          line-height: 1rem;
+        }
+
+        b {
+          font-size: 0.9375rem;
+          line-height: 1.125rem;
+        }
+      }
+
+      table {
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      thead td {
+        width: 4.25rem;
+      }
+
+      :is(.tablero, .con-dia) :is(thead, tbody) th {
+        width: auto;
+      }
+
+      tbody th {
+        padding: 0 0.375rem;
+      }
+
+      .pie {
+        flex-wrap: wrap;
+      }
+
+      .reponer {
+        margin-left: -0.75rem;
+      }
+
+      .reponer[hidden] {
+        display: none !important;
+      }
+    }
+  }
+</style>

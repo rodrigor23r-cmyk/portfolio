@@ -1,0 +1,23 @@
+---
+import { yo } from '../datos.ts';
+import Base from '../plantillas/Base.astro';
+import { ruta } from '../rutas.ts';
+---
+
+<Base titulo={`Página no encontrada, ${yo.nombre}`} descripcion="Esta dirección no lleva a ninguna página.">
+  <div class="ancho no-esta">
+    <h1 class="display-large">Aquí no hay nada</h1>
+    <p class="headline-small">La dirección está mal escrita o la página ha cambiado de sitio.</p>
+    <a class="boton relleno pulsable" href={ruta('/')}>Ir al inicio</a>
+  </div>
+</Base>
+
+<style>
+  .no-esta {
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .headline-small {
+    margin-block: 0.75rem 1.75rem;
+  }
+</style>

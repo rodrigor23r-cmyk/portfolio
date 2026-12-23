@@ -1,0 +1,112 @@
+---
+/** Un panel que se abre, como los de Material: a la vista, el título y una frase; dentro, el detalle. */
+interface Props {
+  titulo: string;
+  frase: string;
+}
+const { titulo, frase } = Astro.props;
+---
+
+<details class="panel">
+  <summary class="pulsable">
+    <h3>{titulo}</h3>
+    <p>{frase}</p>
+  </summary>
+  <div class="dentro"><slot /></div>
+</details>
+
+<style>
+  .panel {
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--corner-medium);
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.5rem;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    padding: 1.125rem 1.25rem 1.125rem 1.5rem;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    grid-area: 1 / 2 / span 2;
+    height: 1.5rem;
+    background: var(--on-surface-variant);
+    mask: url('../assets/iconos/abrir.svg') center / contain no-repeat;
+    transition: rotate 0.2s;
+  }
+
+  .panel[open] summary::after {
+    rotate: 180deg;
+  }
+
+  summary:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--corner-medium);
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+  }
+
+  p {
+    color: var(--on-surface-variant);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .panel::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 0.25s cubic-bezier(0.2, 0, 0, 1),
+      content-visibility 0.25s allow-discrete;
+  }
+
+  .panel[open]::details-content {
+    height: auto;
+  }
+
+  .dentro {
+    padding: 0.5rem 1.5rem 1.5rem;
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+
+  .dentro :global(> * + *) {
+    margin-top: 1rem;
+  }
+
+  .dentro :global(pre) {
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.375rem;
+  }
+
+  .dentro :global(pre code) {
+    font-size: inherit;
+  }
+
+  @media (max-width: 30rem) {
+    summary {
+      padding-left: 1.125rem;
+      padding-right: 0.875rem;
+    }
+
+    .dentro {
+      padding-inline: 1.125rem;
+    }
+  }
+</style>

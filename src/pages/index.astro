@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import Apartado from '../componentes/Apartado.astro';
+import Ficha from '../componentes/Ficha.astro';
+import Proyecto from '../componentes/Proyecto.astro';
+import Punto from '../componentes/Punto.astro';
+import Semana from '../componentes/Semana.astro';
+import { SABADO, SEMANA_CON_HUECO } from '../cuadrante/ejemplos.ts';
+import { yo } from '../datos.ts';
+import Base from '../plantillas/Base.astro';
+import { ruta } from '../rutas.ts';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden);
+
+const trayectoria = [
+  { campo: '2026 a 2027', valor: 'Prácticas en Ki-works (Knowledge Innovation Works), de noviembre a enero' },
+  { campo: '2026', valor: 'Certificado profesional de Desarrollo de Aplicaciones Web Back-End, con Java (IFC_C_008_5B)' },
+  { campo: '2023 a 2024', valor: 'Técnico de impresión offset' },
+  { campo: '2013 a 2023', valor: 'Técnico de impresión y encuadernación digital' },
+  { campo: '2004 a 2013', valor: 'Responsable de producción en una imprenta digital' },
+  { campo: 'Estudios', valor: 'Ingeniería Industrial, en la Universidad Alfonso X el Sabio, y máster en Procesos Gráficos, en Tajamar' },
+  { campo: 'Inglés', valor: 'B2 (First Certificate)' },
+];
+---
+
+<Base
+  titulo={`${yo.nombre}, programador backend y full-stack`}
+  descripcion="Hago aplicaciones web con Java, Spring Boot y Angular, como la que organiza los turnos de un hotel de Madrid."
+  pestana="Inicio"
+>
+  <div class="ancho">
+    <section class="inicio">
+      <div>
+        <h1 class="display-large">{yo.nombre}</h1>
+        <p class="puesto headline-small">Programador backend y <span class="junto">full-stack</span></p>
+        <div class="presentacion body-large suave">
+          <p>
+            Hago aplicaciones web con Java, Spring Boot y Angular. Un hotel de Madrid lleva probando una desde octubre y ha
+            querido usarla oficialmente a partir de <span class="junto">enero de 2027</span>.
+          </p>
+          <p>
+            He hecho un certificado profesional de backend con Java, con prácticas en <span class="junto">Ki-works</span>. Busco mi
+            primer empleo como programador, en Madrid o en remoto.
+          </p>
+        </div>
+        <p class="acciones">
+          <a class="boton relleno pulsable" href="#proyectos">Ver proyectos</a>
+          <a class="boton contorno pulsable" href={yo.linkedin}>LinkedIn</a>
+          <a class="boton contorno pulsable" href={yo.github}>GitHub</a>
+        </p>
+      </div>
+
+      <div class="prueba">
+        <h2 class="title-large">El sábado por la mañana falta una persona. <span class="junto">¿A quién mueves?</span></h2>
+        <Semana
+          semana={SEMANA_CON_HUECO}
+          titulo="Turnos de recepción del 11 al 17 de enero de 2027"
+          turnos={['M', 'T', 'N', 'PB', 'L']}
+          elegida={[1, SABADO]}
+          reto={SABADO}
+        >
+          Es un trozo de <a href={ruta('/cuadrante/')}>Cuadrante</a>, la aplicación que hice para el hotel. Las personas son
+          inventadas.
+        </Semana>
+      </div>
+    </section>
+
+    <section class="proyectos" id="proyectos" aria-labelledby="titulo-proyectos">
+      <h2 class="headline-large" id="titulo-proyectos">Convierto hojas de cálculo en aplicaciones</h2>
+      {proyectos.map((proyecto) => <Proyecto proyecto={proyecto} />)}
+    </section>
+
+    <Apartado titulo="Cómo trabajo">
+      <Ficha>
+        <Punto titulo="Pregunto antes de programar">
+          Con el hotel empecé por su hoja de Excel: qué significa cada color, qué cuentas hacían de cabeza y qué pasa cuando
+          alguien cambia un turno.
+        </Punto>
+        <Punto titulo="Escribo cada decisión">
+          Cuadrante tiene 88 decisiones por escrito, cada una con su motivo. Meses después, se sabe por qué algo es como es.
+        </Punto>
+        <Punto titulo="Compruebo que funciona">
+          Cuadrante tiene 737 pruebas automáticas. Además, uso cada novedad en el navegador, como lo haría el hotel, antes de
+          publicarla.
+        </Punto>
+        <Punto titulo="Lo publico y lo cuido">
+          Administro el servidor de las dos aplicaciones. Hay una copia de seguridad cada noche, y he ensayado cómo recuperar
+          los datos con ellas.
+        </Punto>
+      </Ficha>
+    </Apartado>
+
+    <Apartado titulo="Sobre mí">
+      <p>
+        Antes de programar trabajé veinte años en artes gráficas. Fui responsable de producción de una imprenta digital: repartía
+        el trabajo de un equipo de 15 personas, preparaba presupuestos y respondía de los plazos.
+      </p>
+      <p>
+        Allí creé una herramienta web, parecida a un ERP, para controlar grandes cantidades de pedidos personalizados. Es lo que
+        quiero seguir haciendo: programas para el trabajo diario de otras personas.
+      </p>
+      <Ficha campos={trayectoria} />
+    </Apartado>
+  </div>
+</Base>
+
+<style>
+  .inicio {
+    display: grid;
+    gap: 3rem clamp(2rem, 4vw, 4rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .inicio > * {
+    min-width: 0;
+  }
+
+  .puesto {
+    margin-top: 0.75rem;
+  }
+
+  .presentacion {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 34rem;
+    margin-block: 1.25rem 1.75rem;
+  }
+
+  .prueba h2 {
+    margin-bottom: 0.375rem;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 72rem) {
+    .inicio {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    }
+  }
+
+  .proyectos {
+    padding-top: var(--aire);
+  }
+
+  .proyectos > h2 {
+    max-width: 40rem;
+  }
+</style>

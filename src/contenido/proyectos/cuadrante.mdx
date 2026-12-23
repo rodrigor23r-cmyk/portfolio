@@ -1,0 +1,247 @@
+---
+titulo: Cuadrante
+subtitulo: Los turnos de la recepción de un hotel
+descripcion: Una aplicación que organiza los turnos de la recepción de un hotel de Madrid. Se maneja como su Excel, y además hace las cuentas y avisa.
+orden: 1
+hechoCon: Java 25, Spring Boot 4, MySQL 8.4, Angular 22 y Docker
+portada:
+  texto: >-
+    Los turnos de la recepción de un hotel. Se maneja como el Excel de siempre, y además hace las cuentas, avisa si algo no
+    cuadra y llega al móvil de cada trabajador.
+  imagen: ../../assets/capturas/cuadrante-mes-detalle.png
+  alt: El cuadrante de un mes, con datos inventados, con una fila por persona y una columna por día.
+ficha:
+  - campo: Para
+    valor: Un hotel de Madrid
+  - campo: Estado
+    valor: En pruebas desde octubre de 2026. Uso oficial a partir de enero de 2027.
+  - campo: Mi papel
+    valor: Análisis, desarrollo, pruebas y servidor
+escritorio:
+  imagen: ../../assets/capturas/cuadrante-mes.png
+  recorte: ../../assets/capturas/cuadrante-mes-movil.png
+  alt: >-
+    El cuadrante de febrero de 2027, con datos inventados. Una fila por persona y una columna por día, con la letra de cada
+    turno. Los días libres van en verde, las vacaciones en naranja y los días pedidos en amarillo. Dos celdas tienen un marco
+    rojo de aviso, y a la derecha están los saldos de días libres y de vacaciones.
+---
+
+import Apartado from '../../componentes/Apartado.astro';
+import Captura from '../../componentes/Captura.astro';
+import Ficha from '../../componentes/Ficha.astro';
+import Moviles from '../../componentes/Moviles.astro';
+import Panel from '../../componentes/Panel.astro';
+import Punto from '../../componentes/Punto.astro';
+import Semana from '../../componentes/Semana.astro';
+import { SEMANA_CAMBIO_DE_HORA } from '../../cuadrante/ejemplos.ts';
+import dia from '../../assets/capturas/cuadrante-dia.png';
+import diaMovil from '../../assets/capturas/cuadrante-dia-movil.png';
+import portalHoy from '../../assets/capturas/portal-hoy.png';
+import portalMes from '../../assets/capturas/portal-mes.png';
+
+<Apartado titulo="El problema">
+
+La recepción de un hotel no cierra nunca. Cada día hacen falta, como mínimo, dos personas por la mañana, dos por la tarde y
+una por la noche, y hay que repartir esos turnos entre una docena de trabajadores, con sus días libres y sus vacaciones.
+
+Se hacía con una hoja de Excel al mes, sin una sola fórmula. Las celdas se coloreaban a mano, los días libres se contaban de
+cabeza y el resultado se mandaba como una foto por WhatsApp. Si algo cambiaba, salía otra foto.
+
+El hotel necesitaba preparar sus cuadrantes con menos trabajo y más control. No había pedido una aplicación: se la propuse yo.
+
+</Apartado>
+
+<Apartado titulo="El mismo Excel, con ayuda">
+
+Si la aplicación obligaba a trabajar de otra manera, lo más probable era que nadie la usara. Por eso la tabla se ve y se
+maneja como la hoja de siempre, y todo lo nuevo se apoya en ella.
+
+| Sigue igual que en su Excel | Lo que gana |
+| --- | --- |
+| Se escribe la letra del turno y Enter | Si alguien descansa menos de 12 horas, la celda avisa |
+| Una columna por día | El día se abre hora a hora y dice si falta gente |
+| Los días libres y las vacaciones, a la derecha | Se calculan solos |
+| El cuadrante se manda como imagen por WhatsApp | La imagen marca lo que ha cambiado |
+| Un día pedido es una L amarilla | Se pide desde el móvil, y se pinta sola al aceptarlo |
+| Se puede volver a Excel cuando se quiera | Cada versión queda guardada, con quién la hizo y cuándo |
+
+</Apartado>
+
+<Apartado titulo="Un día, hora a hora">
+
+Para saber cuánta gente había en recepción a las seis de la tarde, antes había que leer fila por fila y sumar horarios de
+memoria. Ahora se abre el día: una barra por turno, cuántas personas hay cada hora y, si no se llega a los mínimos, qué falta.
+
+<Captura
+  slot="ancho"
+  imagen={dia}
+  recorte={diaMovil}
+  alt="El viernes 19 de febrero, abierto dentro del cuadrante, con datos inventados. Una barra por cada turno, de las siete de la mañana a las siete del día siguiente. Debajo, cuántas personas hay cada hora y un aviso: falta una persona de mañana."
+/>
+
+</Apartado>
+
+<Apartado titulo="En el móvil de cada trabajador">
+
+Cada trabajador tiene su propio acceso. Ve cuándo entra, con quién coincide y cuántos días libres le quedan, y desde ahí pide
+los que necesita. Cuando se publica una versión nueva, le llega un correo con lo que cambia en sus turnos.
+
+Quien quiera puede preguntárselo también a su asistente de IA, con un conector aparte: «¿Con quién trabajo mañana?».
+
+<Moviles
+  slot="ancho"
+  capturas={[
+    {
+      imagen: portalHoy,
+      alt: 'El portal del trabajador en el móvil. Dice «Hoy entras a las 07:00» y muestra los turnos de los siete días siguientes.',
+    },
+    {
+      imagen: portalMes,
+      alt: 'El mes de una trabajadora en el móvil, en forma de calendario, con sus días libres en verde, los que ha pedido en amarillo y sus saldos debajo.',
+    },
+  ]}
+/>
+
+</Apartado>
+
+<Apartado titulo="Cuatro decisiones">
+
+### Un número en lugar de un marco rojo
+
+A cada persona le corresponden unos días libres al año, y a mitad de año unas van adelantadas y otras atrasadas. La primera
+idea era señalar a las atrasadas con un marco rojo. Propuse un número: el marco solo dice que algo va mal, y un 2 en rojo dice
+que se le deben dos días.
+
+### Avisa, pero no bloquea
+
+Cuando un turno rompe una regla, la aplicación lo marca y explica por qué, pero no lo impide. Decide quien hace el cuadrante,
+que conoce casos que ninguna regla prevé, como un cambio pactado entre dos compañeros.
+
+### Doce horas que son once
+
+La noche de marzo en que se adelanta el reloj, salir a las 23:00 y entrar a las 11:00 parece un descanso de doce horas, pero
+es de once. La aplicación mide el tiempo real. En esta semana, Irene hace dos veces la misma combinación de turnos, y el
+aviso solo salta el domingo.
+
+<Semana
+  semana={SEMANA_CAMBIO_DE_HORA}
+  titulo="Turnos del 22 al 28 de marzo de 2027, la semana en que cambia la hora"
+  turnos={['M', 'T', 'N', 'PF', 'L']}
+  elegida={[0, 6]}
+>
+  Cambia cualquier turno y los avisos se vuelven a calcular. Las personas son inventadas.
+</Semana>
+
+### Lo que la IA no cuenta
+
+Un trabajador puede preguntar por un compañero, y la respuesta dice si está de turno y a qué hora. Si no lo está, no explica
+el motivo, porque podría ser una baja médica.
+
+</Apartado>
+
+<Apartado titulo="Dos problemas técnicos">
+
+<Panel
+  titulo="Un token robado o un reintento"
+  frase="Cómo sabe la aplicación si alguien ha copiado una llave de acceso o si solo ha fallado la red."
+>
+
+El asistente de IA entra con un token que dura una hora y lo renueva con otro de refresco, que solo vale una vez. Si vuelve
+uno ya gastado, lo prudente es suponer que alguien lo ha copiado y cortar la conexión. Pero un asistente legítimo también lo
+reenvía cuando pierde la respuesta por la red, y con esa regla la persona tendría que volver a identificarse sin haber hecho
+nada.
+
+La regla que elegí distingue los dos casos. Un token gastado que vuelve en los 30 segundos siguientes, mientras su sustituto
+sigue sin usarse, es un reintento; cualquier otro caso, un robo.
+
+```java
+if (refresco.getSustituidoEn() == null) {
+    // Primer uso: queda gastado.
+    refresco.setSustituidoEn(ahora);
+} else if (!esUnReintento(refresco, ahora)) {
+    // El corte se guarda aunque la respuesta sea un error.
+    conexion.cortar(MotivoCorte.REFRESCO_REUTILIZADO, ahora);
+    throw invalido("Refresco ya usado");
+}
+```
+
+Dos renovaciones simultáneas se ponen en fila con un bloqueo en la base de datos (`SELECT … FOR UPDATE`), para que no puedan
+pasar las dos. Y el corte se guarda aunque la respuesta sea un error, cuando en Spring un error deshace normalmente la
+transacción entera.
+
+Lo comprobé rompiendo a propósito 16 protecciones, una a una: cada vez falló la prueba que tocaba. Después lo probé con un
+asistente real, caducando el token a mano en una base de prueba para forzar la renovación.
+
+</Panel>
+
+<Panel
+  titulo="Un solo gestor, garantizado por la base de datos"
+  frase="Una regla que MySQL no trae de serie, y un fallo que las pruebas escondían."
+>
+
+Solo puede haber un administrador y un gestor; las cuentas de consulta, sin límite. Comprobarlo en Java no basta, porque dos
+peticiones a la vez pasarían las dos la comprobación. Lo natural sería un índice único parcial, «único, pero solo para estos
+dos roles», y MySQL no los tiene.
+
+Lo resolví con una columna calculada que vale el rol si es administrador o gestor, y vacío (`NULL`) en los demás, con un índice
+único encima. MySQL admite tantos vacíos como haga falta.
+
+```sql
+ALTER TABLE usuario
+    ADD COLUMN rol_editor VARCHAR(20)
+        GENERATED ALWAYS AS
+        (CASE WHEN rol IN ('ADMIN', 'GESTOR') THEN rol END) VIRTUAL,
+    ADD CONSTRAINT uk_usuario_rol_editor UNIQUE (rol_editor);
+```
+
+Después vino la trampa. Al pasar el puesto de gestor a otra persona, Hibernate escribía primero el ascenso y después la salida
+del anterior. MySQL comprueba el índice fila a fila: durante un instante había dos gestores, y fallaba. Lo resolví forzando el
+orden de escritura.
+
+Lo inquietante es que las pruebas pasaban: compartían con la petición la memoria de Hibernate, y eso cambiaba el orden. Desde
+entonces, cada prueba de la API vacía esa memoria antes de llamar, como empieza una petición de verdad.
+
+</Panel>
+
+</Apartado>
+
+<Apartado titulo="Mi papel">
+
+Hablé con el hotel para entender cómo reparte los turnos, tomé las decisiones de producto y las técnicas, probé cada entrega
+y puse la aplicación en marcha. Ahora la mantengo.
+
+</Apartado>
+
+<Apartado titulo="Por dentro">
+
+<Ficha>
+<Punto titulo="Reglas de negocio">
+Los saldos, la cobertura y los avisos son Java puro, sin Spring ni base de datos. Con los datos de un mes real, los saldos
+calculados coincidieron con los que el hotel había anotado a mano.
+</Punto>
+<Punto titulo="Acceso">
+Sesiones JWT que se pueden anular, permisos por rol, límite de intentos y recuperación de la contraseña por correo.
+</Punto>
+<Punto titulo="Conector de IA">
+Un servidor MCP de solo lectura, con su propia autorización OAuth 2.1 y PKCE obligatorio.
+</Punto>
+<Punto titulo="Base de datos">
+MySQL 8.4, con el esquema versionado en 22 migraciones de Flyway.
+</Punto>
+<Punto titulo="Interfaz">
+Angular 22, con signals y sin zone.js. El portal del móvil es una PWA: se instala como una aplicación más.
+</Punto>
+<Punto titulo="Pruebas">
+341 en el backend, contra un MySQL real que se crea para la ocasión con Testcontainers, y 396 en el frontend.
+</Punto>
+<Punto titulo="Despliegue">
+Docker Compose y Caddy, con certificados automáticos, en un servidor privado. Copia de seguridad cada noche, con la
+restauración ensayada.
+</Punto>
+<Punto titulo="Código">
+Es privado, porque el hotel trabaja con la aplicación. Las tablas de esta web usan las mismas reglas de avisos, trasladadas de
+Java a TypeScript y comparadas con las originales en 60.000 casos al azar.
+</Punto>
+</Ficha>
+
+</Apartado>

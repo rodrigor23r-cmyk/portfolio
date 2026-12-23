@@ -1,0 +1,91 @@
+---
+/** Un proyecto en la portada: la captura a un lado y, al otro, qué es y con qué está hecho. */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { ruta } from '../rutas.ts';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+}
+const { id, data } = Astro.props.proyecto;
+const { titulo, portada, hechoCon } = data;
+const esMovil = portada.imagen.height > portada.imagen.width;
+const pagina = ruta(`/${id}/`);
+---
+
+<article>
+  <a class:list={['foto pulsable', { movil: esMovil }]} href={pagina} tabindex="-1">
+    <Picture
+      src={portada.imagen}
+      alt={portada.alt}
+      widths={esMovil ? [320, 544, 780] : [560, 820, 1180, 1640]}
+      sizes={esMovil ? '17rem' : '(min-width: 76rem) 38rem, (min-width: 52rem) 54vw, 92vw'}
+      formats={['avif', 'webp']}
+      fallbackFormat="png"
+      quality={esMovil ? 70 : 64}
+    />
+  </a>
+  <div class="cuerpo">
+    <h3 class="headline-large" style={`view-transition-name:titulo-${id}`}>{titulo}</h3>
+    <p class="body-large suave">{portada.texto}</p>
+    <p class="body-medium suave">{hechoCon}</p>
+    <a class="boton contorno pulsable" href={pagina}>Ver {titulo}</a>
+  </div>
+</article>
+
+<style>
+  article {
+    display: grid;
+    gap: 1.25rem clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 52rem) {
+    article {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  .foto {
+    display: block;
+    height: clamp(14rem, 32vw, 24rem);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--corner-medium);
+    background: var(--surface-container-low);
+  }
+
+  .foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .foto :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .foto.movil {
+    padding-top: 1.5rem;
+  }
+
+  .foto.movil :global(img) {
+    width: 17rem;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--outline-variant);
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .cuerpo {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .boton {
+    margin-top: 0.75rem;
+  }
+</style>

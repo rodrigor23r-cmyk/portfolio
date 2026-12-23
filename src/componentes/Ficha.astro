@@ -1,0 +1,23 @@
+---
+/** Una lista de datos, uno por fila: el nombre a la izquierda y el valor a la derecha. */
+import Punto from './Punto.astro';
+
+interface Props {
+  campos?: { campo: string; valor: string }[];
+}
+const { campos = [] } = Astro.props;
+---
+
+<dl class="ficha">
+  {campos.map(({ campo, valor }) => <Punto titulo={campo}>{valor}</Punto>)}
+  <slot />
+</dl>
+
+<style>
+  .ficha {
+    container-type: inline-size;
+    border-bottom: 1px solid var(--linea);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+</style>

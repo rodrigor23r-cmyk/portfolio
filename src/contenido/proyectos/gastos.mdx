@@ -1,0 +1,106 @@
+---
+titulo: Gastos comunes
+subtitulo: Las cuentas de una casa, al céntimo
+descripcion: Una aplicación para el móvil con la que dos personas llevan las cuentas de su casa y saben, al céntimo, quién debe a quién.
+orden: 2
+hechoCon: Java 25, Spring Boot 4, MySQL 8.4 y Angular 22
+portada:
+  texto: >-
+    Las cuentas de una casa compartida. Dice quién debe a quién, al céntimo, y sustituye a casi dos años de hoja de cálculo.
+  imagen: ../../assets/capturas/gastos-saldo.png
+  alt: La pantalla del saldo en el móvil, con datos inventados. Dice «Marcos te debe 38,27 €».
+ficha:
+  - campo: Para
+    valor: Dos personas que comparten casa
+  - campo: Estado
+    valor: En marcha desde septiembre de 2026
+moviles:
+  - imagen: ../../assets/capturas/gastos-saldo.png
+    alt: >-
+      La pantalla del saldo, con datos inventados: «Marcos te debe 38,27 €», un botón para liquidar la deuda y lo que ha
+      pagado cada persona en diciembre.
+  - imagen: ../../assets/capturas/gastos-ticket.png
+    alt: >-
+      El desglose de un ticket. Cada línea se marca como común o como gasto de una de las dos personas, y debajo se lee
+      cuánto queda en común.
+  - imagen: ../../assets/capturas/gastos-analisis.png
+    alt: >-
+      El análisis del gasto común: una barra por mes y, debajo, cuánto se va en vivienda, en alimentación y en luz.
+---
+
+import Apartado from '../../componentes/Apartado.astro';
+import Ficha from '../../componentes/Ficha.astro';
+import MedioCentimo from '../../componentes/MedioCentimo.astro';
+import Punto from '../../componentes/Punto.astro';
+
+<Apartado titulo="Qué hace">
+
+Dos personas apuntan desde el móvil lo que paga cada una, y la aplicación dice quién debe a quién.
+
+En una misma compra van la comida de los dos y el champú de uno. Cada línea del ticket se marca como común o como gasto de una
+persona, y solo se reparte lo común.
+
+</Apartado>
+
+<Apartado titulo="La deuda que no se podía pagar">
+
+Un ticket de 10,01&nbsp;€ a medias son 5,005&nbsp;€ por persona, y medio céntimo no se puede pagar. La aplicación redondeaba y pedía
+5,01&nbsp;€. Al pagarlos sobraba medio céntimo hacia el otro lado, que aparecía como una deuda nueva de un céntimo. Al pagar esa,
+volvía a salir en sentido contrario.
+
+<MedioCentimo />
+
+La cuenta estaba bien hecha. El fallo era llamar deuda a algo que ningún pago puede saldar. Ahora, si el resto no llega a un
+céntimo, la aplicación dice que las cuentas están en paz.
+
+</Apartado>
+
+<Apartado titulo="La IA propone y la persona confirma">
+
+Al fotografiar un ticket, la IA rellena el formulario, pero nada se guarda sin revisarlo. En las pruebas, un modelo leyó 2020
+donde ponía 2026, y todas las sumas del ticket cuadraban. Por eso la aplicación borra las fechas imposibles, no da de alta
+tiendas por su cuenta y avisa si el ticket ya estaba apuntado.
+
+</Apartado>
+
+<Apartado titulo="Casi dos años de hoja de cálculo">
+
+La aplicación arrancó con el histórico completo de la casa: 477 apuntes, con 51 formas distintas de escribir 32 tiendas.
+Tras importarlos, el saldo coincidió al céntimo con el de la hoja.
+
+</Apartado>
+
+<Apartado titulo="Mi papel">
+
+Decidí las reglas del reparto y del dinero, hice el backend paso a paso, revisé y probé la interfaz, y puse la aplicación en
+marcha.
+
+</Apartado>
+
+<Apartado titulo="Por dentro">
+
+<Ficha>
+<Punto titulo="Dinero">
+El saldo se calcula con `BigDecimal` y una sola división, al final. Partir entre dos siempre es exacto, así que se redondea una
+vez, al mostrar.
+</Punto>
+<Punto titulo="Reglas en el modelo">
+El gasto comprueba que su desglose no supera el total. La regla está en la entidad y no en el servicio, para que valga sea cual
+sea la vía de entrada.
+</Punto>
+<Punto titulo="Duplicados">
+La base de datos impide apuntar dos veces el mismo ticket, y la API responde cuál es el que ya existe.
+</Punto>
+<Punto titulo="Fotos">
+Se identifican por su contenido y no por la extensión, se procesan en memoria y no se guardan.
+</Punto>
+<Punto titulo="Interfaz">
+Angular 22 como PWA: se instala en el móvil y abre sin conexión. 101 pruebas.
+</Punto>
+<Punto titulo="Medio céntimo">
+La demostración de esta página usa la misma regla, en TypeScript. Su prueba recorre uno a uno todos los saldos hasta 5.000&nbsp;€, a
+favor y en contra: con un solo pago, todos quedan en paz.
+</Punto>
+</Ficha>
+
+</Apartado>

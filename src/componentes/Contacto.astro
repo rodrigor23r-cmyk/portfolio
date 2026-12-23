@@ -1,0 +1,35 @@
+---
+import { yo } from '../datos.ts';
+import { ruta } from '../rutas.ts';
+import Apartado from './Apartado.astro';
+---
+
+<footer class="ancho">
+  <Apartado titulo="Contacto">
+    <p>
+      Busco mi primer empleo como programador, en backend o <span class="junto">full-stack</span>. En Madrid, presencial o
+      híbrido, o en remoto.
+    </p>
+    <p class="acciones">
+      <a class="boton relleno pulsable" href={yo.linkedin}>Escríbeme por LinkedIn</a>
+      {yo.correo && <a class="boton contorno pulsable" href={`mailto:${yo.correo}`}>{yo.correo}</a>}
+      {yo.cv && <a class="boton contorno pulsable" href={ruta(`/${yo.cv}`)}>Currículum en PDF</a>}
+      {yo.github && <a class="boton contorno pulsable" href={yo.github}>GitHub</a>}
+    </p>
+    {yo.repositorio && (
+      <p class="suave body-medium">
+        El código de esta web <a href={yo.repositorio}>está en GitHub</a>.
+      </p>
+    )}
+  </Apartado>
+</footer>
+
+<style>
+  footer {
+    padding-bottom: var(--aire);
+  }
+
+  .acciones {
+    padding-top: 0.5rem;
+  }
+</style>

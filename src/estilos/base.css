@@ -1,0 +1,314 @@
+/*
+ * El aspecto de Angular Material, en CSS. Los colores, las medidas y la escala de letra salen de su tema «azure-blue»
+ * (versión 22), que es de Material 3. Cambian dos cosas: el fondo es blanco puro y la letra es Google Sans.
+ * Los colores del cuadrante no están aquí: solo se usan dentro de la tabla (src/cuadrante/codigos.ts).
+ */
+:root {
+  color-scheme: only light;
+
+  --primary: #005cbb;
+  --on-primary: #ffffff;
+  --primary-container: #d7e3ff;
+  --primary-70: #7cabff;
+  --secondary-container: #dae2f9;
+  --surface: #ffffff;
+  --surface-container-low: #f4f3f6;
+  --on-surface: #1a1b1f;
+  --on-surface-variant: #44474e;
+  --outline: #74777f;
+  --outline-variant: #c4c6d0;
+  --linea: #e0e2ec;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+
+  --corner-medium: 12px;
+  --corner-full: 9999px;
+
+  --margen: clamp(1rem, 4vw, 3rem);
+  --aire: clamp(3.5rem, 8vw, 6rem);
+
+  /* El código de los proyectos, coloreado con la misma paleta. */
+  --astro-code-foreground: var(--on-surface);
+  --astro-code-background: var(--surface-container-low);
+  --astro-code-token-keyword: var(--primary);
+  --astro-code-token-constant: var(--on-surface);
+  --astro-code-token-string: var(--on-surface);
+  --astro-code-token-string-expression: var(--on-surface);
+  --astro-code-token-function: var(--on-surface);
+  --astro-code-token-parameter: var(--on-surface);
+  --astro-code-token-punctuation: var(--on-surface-variant);
+  --astro-code-token-link: var(--primary);
+  --astro-code-token-comment: #5e6068;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 1rem/1.5rem var(--font-google-sans);
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* La escala de letra de Material ------------------------------------------- */
+
+.display-large {
+  font-size: clamp(2.5rem, 11vw, 3.5625rem);
+  line-height: 1.12;
+  letter-spacing: -0.016em;
+}
+
+.headline-large {
+  font-size: clamp(1.75rem, 6vw, 2rem);
+  line-height: 1.25;
+}
+
+.headline-small {
+  font-size: clamp(1.25rem, 4.6vw, 1.5rem);
+  line-height: 1.33;
+}
+
+.title-large {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+
+.body-large {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.body-medium {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.suave {
+  color: var(--on-surface-variant);
+}
+
+/* Botones ------------------------------------------------------------------ */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: var(--corner-full);
+  background: none;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.boton.relleno {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.boton.contorno {
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
+
+.boton.texto {
+  padding: 0 0.75rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 26rem) {
+  .acciones {
+    gap: 0.5rem;
+  }
+
+  .acciones .boton {
+    padding: 0 1.125rem;
+  }
+}
+
+/* Lo que se pulsa: una capa del color del texto al pasar el ratón, y la onda al pulsar. */
+.pulsable {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pulsable::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.pulsable:hover::before {
+  opacity: 0.08;
+}
+
+.pulsable:focus-visible::before {
+  opacity: 0.12;
+}
+
+.onda {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  animation: onda 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+@keyframes onda {
+  from {
+    transform: scale(0);
+    opacity: 0.14;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 0.14;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Ayudas ------------------------------------------------------------------- */
+
+.ancho {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.junto {
+  white-space: nowrap;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Al pasar de la portada a un proyecto, su título viaja de una página a la otra. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Con el contraste alto de Windows, el navegador quita los fondos: lo que se distinguía por el color lleva borde. */
+@media (forced-colors: active) {
+  .boton,
+  dia-turnos .barra {
+    border: 1px solid !important;
+  }
+
+  [aria-current]::after,
+  summary::after,
+  :is(.hecho, .falta, .aviso, .completo, .en-paz)::before {
+    forced-color-adjust: none;
+    background: CanvasText !important;
+  }
+
+  .turnos [aria-pressed='true'],
+  thead [aria-pressed='true'] b,
+  dia-turnos .elegida .barra {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}

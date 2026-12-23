@@ -1,0 +1,208 @@
+---
+import { Font } from 'astro:assets';
+import '../estilos/base.css';
+import Contacto from '../componentes/Contacto.astro';
+import { yo } from '../datos.ts';
+import { ruta } from '../rutas.ts';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** La pestaña en la que está la página. */
+  pestana?: 'Inicio' | 'Proyectos';
+}
+
+const { titulo, descripcion, pestana } = Astro.props;
+// En la portada el nombre ya es el título. En las demás páginas va en la cabecera, y es el camino de vuelta.
+const esPortada = pestana === 'Inicio';
+const pestanas = [
+  ...(esPortada ? [{ nombre: 'Inicio', href: ruta('/') }] : []),
+  { nombre: 'Proyectos', href: ruta('/#proyectos') },
+  { nombre: 'Sobre mí', href: ruta('/#sobre-mi') },
+  { nombre: 'Contacto', href: '#contacto' },
+];
+
+const direccion = new URL(Astro.url.pathname, Astro.site);
+const tarjeta = new URL(ruta('/tarjeta.png'), Astro.site);
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: yo.nombre,
+  jobTitle: yo.puesto,
+  url: new URL(ruta('/'), Astro.site).href,
+  sameAs: [yo.linkedin, yo.github].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={direccion} />
+    <link rel="icon" href={ruta('/icono.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={yo.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={direccion} />
+    <meta property="og:image" content={tarjeta} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content={`${yo.nombre}, ${yo.puesto.toLowerCase()}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-google-sans" preload />
+    {esPortada && <script is:inline type="application/ld+json" set:html={JSON.stringify(persona)} />}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header>
+      <div class="barra ancho">
+        {
+          !esPortada && (
+            <a class="marca" href={ruta('/')} aria-label={`${yo.nombre}, inicio`}>
+              <span class="avatar" aria-hidden="true" data-letra={yo.nombre[0]} />
+              <span class="nombre">{yo.nombre}</span>
+            </a>
+          )
+        }
+        <nav aria-label="Principal">
+          {
+            pestanas.map(({ nombre, href }) => (
+              <a class="pulsable" href={href} aria-current={nombre === pestana ? (esPortada ? 'page' : 'true') : undefined}>
+                {nombre}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <main id="contenido"><slot /></main>
+    <Contacto />
+
+    <script>
+      // La onda que sale al pulsar, como en Angular Material.
+      const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+      addEventListener('pointerdown', (e) => {
+        const pulsado = (e.target as Element).closest<HTMLElement>('.pulsable');
+        if (!pulsado || sinMovimiento.matches) return;
+        const caja = pulsado.getBoundingClientRect();
+        const [x, y] = [e.clientX - caja.left, e.clientY - caja.top];
+        const radio = Math.hypot(Math.max(x, caja.width - x), Math.max(y, caja.height - y));
+        const onda = document.createElement('span');
+        onda.className = 'onda';
+        onda.style.cssText = `width:${2 * radio}px;height:${2 * radio}px;left:${x - radio}px;top:${y - radio}px`;
+        onda.addEventListener('animationend', () => onda.remove());
+        pulsado.append(onda);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .saltar {
+    position: absolute;
+    z-index: 10;
+    left: var(--margen);
+    top: -4rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--corner-medium);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .saltar:focus {
+    top: 0.5rem;
+  }
+
+  header {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.5rem;
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--corner-full);
+    color: var(--on-surface);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 400;
+  }
+
+  .avatar::before {
+    content: attr(data-letra);
+  }
+
+  /* Las pestañas de Material: la activa lleva una línea azul debajo. */
+  nav {
+    display: flex;
+    margin-left: auto;
+  }
+
+  nav a {
+    display: grid;
+    place-items: center;
+    height: 3.5rem;
+    padding: 0 1.25rem;
+    color: var(--on-surface-variant);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  nav a[aria-current] {
+    color: var(--on-surface);
+  }
+
+  nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--primary);
+  }
+
+  nav a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 48rem) {
+    nav {
+      flex: 1;
+    }
+
+    nav a {
+      flex: auto;
+      padding: 0 0.25rem;
+    }
+
+    .marca {
+      margin-right: 0.75rem;
+    }
+
+    .nombre {
+      display: none;
+    }
+  }
+</style>

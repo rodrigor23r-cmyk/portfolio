@@ -1,0 +1,65 @@
+---
+/** Una captura ancha. En el móvil se enseña un recorte, para que se pueda leer. */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  imagen: ImageMetadata;
+  recorte: ImageMetadata;
+  alt: string;
+  /** Si es lo primero que se ve de la página, se pide cuanto antes. */
+  principal?: boolean;
+}
+
+const { imagen, recorte, alt, principal = false } = Astro.props;
+const tamanos = '(min-width: 76rem) 70rem, 92vw';
+const version = (src: ImageMetadata, widths: number[], format: 'avif' | 'webp', quality: number) =>
+  getImage({ src, widths, format, quality });
+
+const [anchaAvif, anchaWebp, estrechaAvif, estrechaWebp] = await Promise.all([
+  version(imagen, [900, 1360, 2000, 2560], 'avif', 62),
+  version(imagen, [900, 1360, 2000, 2560], 'webp', 84),
+  version(recorte, [480, 720, recorte.width], 'avif', 62),
+  version(recorte, [480, 720, recorte.width], 'webp', 84),
+]);
+const movil = '(max-width: 44.99rem)';
+---
+
+<picture>
+  <source
+    media={movil}
+    type="image/avif"
+    srcset={estrechaAvif.srcSet.attribute}
+    sizes="92vw"
+    width={recorte.width}
+    height={recorte.height}
+  />
+  <source
+    media={movil}
+    type="image/webp"
+    srcset={estrechaWebp.srcSet.attribute}
+    sizes="92vw"
+    width={recorte.width}
+    height={recorte.height}
+  />
+  <source type="image/avif" srcset={anchaAvif.srcSet.attribute} sizes={tamanos} />
+  <img
+    src={anchaWebp.src}
+    srcset={anchaWebp.srcSet.attribute}
+    sizes={tamanos}
+    width={imagen.width}
+    height={imagen.height}
+    {alt}
+    loading={principal ? 'eager' : 'lazy'}
+    fetchpriority={principal ? 'high' : 'auto'}
+    decoding="async"
+  />
+</picture>
+
+<style>
+  img {
+    width: 100%;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--corner-medium);
+  }
+</style>

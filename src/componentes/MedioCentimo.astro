@@ -1,0 +1,167 @@
+---
+/** El fallo del medio céntimo, para verlo en marcha: la misma deuda, sin la regla y con ella. */
+import { deudaMostrada } from '../gastos/saldo.ts';
+
+// 10,01 € a medias son 5,005 € por persona: 1001 medios céntimos.
+const DEUDA = 1001;
+const euros = (centimos: number) => `${(centimos / 100).toFixed(2).replace('.', ',')} €`;
+const primera = euros(deudaMostrada(DEUDA, true));
+---
+
+<medio-centimo data-saldo={DEUDA}>
+  <p class="ticket">Vera paga un ticket de <b>10,01&nbsp;€</b> a medias con Marcos.</p>
+  <div class="lados">
+    <div data-regla="no">
+      <p class="cuando">Antes</p>
+      <ol aria-live="polite" aria-label="Antes"><li>Marcos debe {primera}</li></ol>
+    </div>
+    <div data-regla="si">
+      <p class="cuando">Ahora</p>
+      <ol aria-live="polite" aria-label="Ahora"><li>Marcos debe {primera}</li></ol>
+    </div>
+  </div>
+  <div class="mandos">
+    <button type="button" class="pagar boton relleno pulsable">Pagar la deuda</button>
+    <button type="button" class="reponer boton texto pulsable" hidden>Volver a empezar</button>
+  </div>
+</medio-centimo>
+
+<script>
+  import { deudaMostrada, pagar } from '../gastos/saldo.ts';
+
+  const euros = (centimos: number) => `${(Math.abs(centimos) / 100).toFixed(2).replace('.', ',')} €`;
+
+  /** Una línea con lo que dice la pantalla. */
+  function linea(deuda: number): HTMLLIElement {
+    const li = document.createElement('li');
+    li.textContent = deuda === 0 ? 'En paz' : `${deuda > 0 ? 'Marcos' : 'Vera'} debe ${euros(deuda)}`;
+    li.classList.toggle('en-paz', deuda === 0);
+    return li;
+  }
+
+  class MedioCentimo extends HTMLElement {
+    connectedCallback() {
+      const alEmpezar = Number(this.dataset.saldo);
+      const lados = [...this.querySelectorAll<HTMLElement>('[data-regla]')].map((lado) => ({
+        regla: lado.dataset.regla === 'si',
+        lista: lado.querySelector('ol')!,
+        saldo: alEmpezar,
+      }));
+      const boton = this.querySelector<HTMLElement>('.pagar')!;
+      const reponer = this.querySelector<HTMLElement>('.reponer')!;
+
+      boton.addEventListener('click', () => {
+        for (const lado of lados) {
+          if (deudaMostrada(lado.saldo, lado.regla) === 0) continue;
+          lado.saldo = pagar(lado.saldo, lado.regla);
+          lado.lista.append(linea(deudaMostrada(lado.saldo, lado.regla)));
+          if (lado.lista.childElementCount > 5) lado.lista.firstElementChild!.remove();
+        }
+        reponer.hidden = false;
+      });
+
+      reponer.addEventListener('click', () => {
+        for (const lado of lados) {
+          lado.saldo = alEmpezar;
+          lado.lista.replaceChildren(linea(deudaMostrada(alEmpezar, lado.regla)));
+        }
+        reponer.hidden = true;
+        boton.focus();
+      });
+    }
+  }
+
+  customElements.define('medio-centimo', MedioCentimo);
+</script>
+
+<!-- Va anidado en la etiqueta, y no con estilos de Astro, porque las líneas se crean en el navegador. -->
+<style is:global>
+  medio-centimo {
+    display: block;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--corner-medium);
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+    b {
+      font-weight: 500;
+    }
+
+    .ticket {
+      padding: 1.25rem 1.5rem;
+    }
+
+    .lados {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-block: 1px solid var(--linea);
+    }
+
+    .lados > div {
+      min-height: 13.5rem;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .lados > div + div {
+      border-left: 1px solid var(--linea);
+    }
+
+    .cuando {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    ol {
+      list-style: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    li {
+      padding-block: 0.25rem;
+      color: var(--on-surface-variant);
+    }
+
+    li:last-child {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    .en-paz {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .en-paz::before {
+      content: '';
+      width: 1.25rem;
+      height: 1.25rem;
+      background: var(--primary);
+      mask: url('../assets/iconos/hecho.svg') center / contain no-repeat;
+    }
+
+    .mandos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 1.25rem 1.5rem;
+    }
+
+    &:not(:defined) .mandos {
+      display: none;
+    }
+
+    @media (max-width: 30rem) {
+      .ticket,
+      .mandos,
+      .lados > div {
+        padding-inline: 0.875rem;
+      }
+
+      /* Cada deuda, en una línea. */
+      ol {
+        font-size: 0.875rem;
+      }
+    }
+  }
+</style>

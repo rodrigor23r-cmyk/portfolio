@@ -1,0 +1,94 @@
+---
+import { getCollection, render } from 'astro:content';
+import Captura from '../componentes/Captura.astro';
+import Ficha from '../componentes/Ficha.astro';
+import Moviles from '../componentes/Moviles.astro';
+import { yo } from '../datos.ts';
+import Base from '../plantillas/Base.astro';
+import { ruta } from '../rutas.ts';
+
+export async function getStaticPaths() {
+  const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden);
+  return proyectos.map((proyecto, i) => ({
+    params: { proyecto: proyecto.id },
+    props: { proyecto, siguiente: proyectos[(i + 1) % proyectos.length]! },
+  }));
+}
+
+const { proyecto, siguiente } = Astro.props;
+const { id, data } = proyecto;
+const { Content } = await render(proyecto);
+const ficha = [...data.ficha, { campo: 'Hecho con', valor: data.hechoCon }];
+---
+
+<Base titulo={`${data.titulo}, por ${yo.nombre}`} descripcion={data.descripcion} pestana="Proyectos">
+  <article class="ancho">
+    <div class="entrada">
+      <div>
+        <h1 class="display-large" style={`view-transition-name:titulo-${id}`}>{data.titulo}</h1>
+        <p class="headline-small">{data.subtitulo}</p>
+      </div>
+      <Ficha campos={ficha} />
+    </div>
+    <div class="capturas">
+      {data.escritorio ? <Captura {...data.escritorio} principal /> : <Moviles capturas={data.moviles} principal />}
+      <p class="body-medium suave">Las capturas llevan datos inventados.</p>
+    </div>
+    <Content />
+  </article>
+
+  {
+    siguiente.id !== id && (
+      <nav class="ancho" aria-label="Otro proyecto">
+        <a class="siguiente pulsable" href={ruta(`/${siguiente.id}/`)}>
+          <span class="suave">Siguiente proyecto</span>
+          <span class="headline-large" style={`view-transition-name:titulo-${siguiente.id}`}>
+            {siguiente.data.titulo}
+          </span>
+        </a>
+      </nav>
+    )
+  }
+</Base>
+
+<style>
+  .entrada {
+    display: grid;
+    gap: 1.75rem clamp(2rem, 4vw, 4rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .entrada .headline-small {
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 60rem) {
+    .entrada {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      align-items: start;
+    }
+  }
+
+  .capturas {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .capturas p {
+    margin-top: 0.75rem;
+  }
+
+  .siguiente {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: var(--aire);
+    padding: 1.5rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--corner-medium);
+    text-decoration: none;
+  }
+
+  .siguiente .headline-large {
+    justify-self: start;
+    color: var(--on-surface);
+  }
+</style>

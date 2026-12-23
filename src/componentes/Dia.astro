@@ -1,0 +1,327 @@
+---
+/**
+ * Un día abierto hora a hora, a la altura de la tabla: una barra por turno, lo que falta para llegar a los mínimos y cuánta
+ * gente hay. Va dentro de Semana.astro, que lo vuelve a pintar con cada cambio (dia-turnos.ts).
+ */
+import { INICIO_EJE } from '../cuadrante/cobertura.ts';
+import { verDia } from '../cuadrante/dia.ts';
+import type { Semana } from '../cuadrante/semana.ts';
+
+interface Props {
+  semana: Semana;
+  /** Contando desde el lunes. */
+  dia: number;
+  /** La persona elegida. */
+  fila: number;
+}
+
+const { semana, dia, fila } = Astro.props;
+const { nombre, pistas, huecos, franjas, enPalabras } = verDia(semana, dia);
+const horas = [0, 4, 8, 12, 16, 20, 24];
+---
+
+<dia-turnos>
+  <div class="barras" aria-hidden="true">
+    <div class="eje">
+      <p class="titulo">{nombre}, hora a hora</p>
+      <p class="horas">
+        {horas.map((h) => <span style={`--d:${h}`}>{(h + INICIO_EJE) % 24}{h % 24 === 0 && ' h'}</span>)}
+      </p>
+    </div>
+    {
+      pistas.map((p, f) => (
+        <div class:list={['pista', { libre: !p.tramo, elegida: f === fila }]} data-fila={f}>
+          <span class="nombre">{p.nombre}</span>
+          <div class="via">
+            <span class="barra" style={`--d:${p.tramo?.desde ?? 0};--h:${p.tramo?.horas ?? 0}`}>
+              {p.tramo && p.texto}
+            </span>
+            <span class="nota">{!p.tramo && p.texto}</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="recuento por-cubrir" aria-hidden="true">
+    <span class="nombre">Por cubrir</span>
+    <div class="via">
+      {
+        huecos.map((h) => (
+          <span class="hueco" style={`--d:${h.desde};--h:${h.horas}`}>
+            {h.cuantas}
+            <span class="largo">&nbsp;{h.que}</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="recuento gente" aria-hidden="true">
+    <span class="nombre">Personas<span class="largo">&nbsp;en recepción</span></span>
+    <div class="via">
+      {
+        franjas.map((t) => (
+          <span class="franja" style={`--d:${t.desde};--h:${t.horas};--n:${t.personas}`}>
+            <b>{t.personas}</b>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <p class="oculto en-palabras">{enPalabras}</p>
+</dia-turnos>
+
+<style is:global>
+  .con-dia {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  dia-turnos {
+    /* Sus partes se colocan en la rejilla de la semana, para que cada barra quede a la altura de su persona. */
+    display: contents;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+
+    .eje {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: calc(var(--cabeza) + 1px);
+      border-bottom: 1px solid var(--linea);
+    }
+
+    .titulo {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .titulo::first-letter {
+      text-transform: uppercase;
+    }
+
+    .horas {
+      position: relative;
+      height: 1.25rem;
+      color: var(--on-surface-variant);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-variant-numeric: tabular-nums;
+
+      span {
+        position: absolute;
+        left: calc(var(--d) / 24 * 100%);
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      span:first-child {
+        transform: none;
+      }
+
+      span:last-child {
+        transform: translateX(-100%);
+      }
+    }
+
+    .pista {
+      height: var(--fila);
+      border-bottom: 1px solid var(--linea);
+      cursor: pointer;
+
+      .nombre {
+        display: none;
+      }
+    }
+
+    .via {
+      position: relative;
+      height: 100%;
+      border-right: 1px solid var(--linea);
+      background: linear-gradient(to right, var(--linea) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%;
+    }
+
+    .barra,
+    .hueco,
+    .franja {
+      position: absolute;
+      left: calc(var(--d) / 24 * 100%);
+      width: calc(var(--h) / 24 * 100%);
+    }
+
+    .barra,
+    .hueco {
+      top: 50%;
+      display: grid;
+      grid-auto-flow: column;
+      place-content: center;
+      height: 1.5rem;
+      margin-top: -0.75rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .barra {
+      background: var(--primary-70);
+      transition:
+        left 0.35s cubic-bezier(0.2, 0, 0, 1),
+        width 0.35s cubic-bezier(0.2, 0, 0, 1),
+        opacity 0.2s,
+        background-color 0.15s;
+    }
+
+    .elegida .barra {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .libre .barra {
+      opacity: 0;
+    }
+
+    .nota {
+      position: absolute;
+      left: 0.625rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--on-surface-variant);
+    }
+
+    .elegida .nota {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Las dos filas de abajo: lo que falta y la gente que hay. */
+    .recuento {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+
+      .nombre {
+        color: var(--on-surface-variant);
+        text-align: right;
+      }
+    }
+
+    .por-cubrir {
+      height: 2.5rem;
+    }
+
+    .hueco {
+      border: 1.5px dashed var(--error);
+      background: color-mix(in srgb, var(--error-container) 40%, white);
+      color: var(--error);
+      font-weight: 500;
+      animation: aparece 0.25s;
+    }
+
+    .completo {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding-left: 0.5rem;
+      background: var(--surface);
+      font-weight: 500;
+      animation: aparece 0.25s;
+    }
+
+    .completo::before {
+      content: '';
+      width: 1.25rem;
+      height: 1.25rem;
+      background: var(--primary);
+      mask: url('../assets/iconos/hecho.svg') center / contain no-repeat;
+    }
+
+    /* La gente por hora, en altura. Con más de cuatro personas, la escala se encoge. */
+    .gente {
+      height: 3.625rem;
+
+      .via {
+        border-right: 0;
+        border-bottom: 1px solid var(--outline-variant);
+        background: none;
+      }
+    }
+
+    .franja {
+      bottom: 0;
+      height: calc(var(--n) / var(--tope, 4) * 2.5rem);
+      border-top: 2px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, white);
+
+      b {
+        position: absolute;
+        inset: auto 0 100%;
+        margin-bottom: 2px;
+        font-weight: 500;
+        line-height: 1rem;
+        text-align: center;
+      }
+    }
+  }
+
+  @keyframes aparece {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @container (max-width: 47rem) {
+    .con-dia {
+      column-gap: 0.875rem;
+    }
+
+    dia-turnos .largo {
+      display: none;
+    }
+  }
+
+  /* En el móvil el día va debajo de la semana, con los nombres y solo con quien trabaja. */
+  @container (max-width: 35.5rem) {
+    .con-dia {
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+      column-gap: 0.25rem;
+
+      table {
+        grid-column: 1 / -1;
+        margin-bottom: 1.25rem;
+      }
+    }
+
+    dia-turnos {
+      .barras,
+      .pista {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+      }
+
+      .eje {
+        grid-column: 2;
+      }
+
+      .pista {
+        align-items: center;
+
+        .nombre {
+          display: block;
+        }
+      }
+
+      .pista.libre {
+        display: none;
+      }
+
+      .recuento .nombre {
+        text-align: left;
+      }
+    }
+  }
+</style>

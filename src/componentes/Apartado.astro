@@ -1,0 +1,112 @@
+---
+/**
+ * Un apartado: el título a la izquierda y el contenido a la derecha, en la misma rejilla que la portada. En el móvil, uno
+ * debajo del otro. Lo que lleve slot="ancho" va después y ocupa todo el ancho.
+ */
+interface Props {
+  titulo: string;
+}
+
+const { titulo } = Astro.props;
+/** «Sobre mí» se enlaza con #sobre-mi */
+const id = titulo
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[^a-z0-9 ]/g, '')
+  .replaceAll(' ', '-');
+---
+
+<section id={id} aria-labelledby={`titulo-${id}`}>
+  <h2 class="headline-large" id={`titulo-${id}`}>{titulo}</h2>
+  <div class="contenido body-large"><slot /></div>
+  {
+    Astro.slots.has('ancho') && (
+      <div class="a-lo-ancho">
+        <slot name="ancho" />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 1.25rem clamp(2rem, 4vw, 4rem);
+    padding-top: var(--aire);
+  }
+
+  section > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 60rem) {
+    section {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      /* La primera línea del contenido se apoya donde el título. */
+      align-items: baseline;
+    }
+  }
+
+  .a-lo-ancho {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+  }
+
+  .contenido :global(> * + *) {
+    margin-top: 1rem;
+  }
+
+  .contenido :global(> h3) {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+
+  .contenido :global(> * + h3) {
+    margin-top: 2.5rem;
+  }
+
+  .contenido :global(> h3 + *) {
+    margin-top: 0.5rem;
+  }
+
+  .contenido :global(> semana-turnos),
+  .contenido :global(> medio-centimo),
+  .contenido :global(> table),
+  .contenido :global(> .ficha) {
+    margin-top: 1.75rem;
+  }
+
+  .contenido :global(> .ficha:first-child) {
+    margin-top: 0;
+  }
+
+  /* Las tablas de Material: líneas finas entre filas. La primera columna, más suave. */
+  .contenido :global(table:not([role])) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .contenido :global(table:not([role]) :is(th, td)) {
+    width: 50%;
+    padding: 0.875rem 1.5rem 0.875rem 0;
+    border-bottom: 1px solid var(--linea);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .contenido :global(table:not([role]) :is(th, td):last-child) {
+    padding-right: 0;
+  }
+
+  .contenido :global(table:not([role]) th) {
+    padding-top: 0;
+    border-color: var(--outline-variant);
+    font-weight: 500;
+  }
+
+  .contenido :global(table:not([role]) td:first-child) {
+    color: var(--on-surface-variant);
+  }
+</style>
